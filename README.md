@@ -8,7 +8,7 @@ That is, it works with limitations and restrictions and is extremely opinionated
 Pick an issue and contribute!
 
 ## Overview
-netcorver runs in a directory and returns results for that directory and every child directory. Run it in your root directory and it'll take a long time but catch all your C# projects.
+netcorver runs in a directory and returns results for that directory and every child directory. Run it in your root directory and it'll take a long time but catch all your C#, F#, and VB.NET projects.
 
 Here's an example:
 
@@ -45,7 +45,6 @@ webapi.csproj,netcoreapp2.0
 </code>
 
 ## What's missing/What's wrong?
-* It only looks for C# projects
 * The starting path should be an optional command-line parameter
 * The output is only a comma-delimited stream
 * Version totals could be a nice chart or table

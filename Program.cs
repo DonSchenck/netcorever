@@ -10,6 +10,8 @@ namespace netcorever
 {
     class Program
     {
+        private static readonly string[] DefaultProjectTypes = { "csproj", "fsproj", "vbproj" };
+
         private static int _projectCount = 0;
         private static int _coreCount = 0;
         private static int _frameworkCount = 0;
@@ -29,7 +31,7 @@ namespace netcorever
 
                 // TODO: The following code (which determines the starting path) should optionally use a command-line option
                 string path = Directory.GetCurrentDirectory();
-                ReportOnCurrentDirectory(path, "csproj");
+                ReportOnCurrentDirectory(path, DefaultProjectTypes);
             } catch (Exception e) {
                 Console.WriteLine(e.Message);
             } finally {
@@ -41,20 +43,21 @@ namespace netcorever
             }
         }
 
-        private static void ReportOnCurrentDirectory(string path, string projectType)
+        private static void ReportOnCurrentDirectory(string path, IEnumerable<string> projectTypes)
         {
                 // Search and report on project file(s) in the chosen path
-                // IN THEORY there should be only one project file.
-                List<string> projectFiles = new List<string>();
                 // TODO: Project type should be optional command-line switch
-                foreach(string pf in ReportResults(path,"csproj"))
+                foreach (string projectType in projectTypes)
                 {
-                    Console.WriteLine(pf);
+                    foreach (string pf in ReportResults(path, projectType))
+                    {
+                        Console.WriteLine(pf);
+                    }
                 }
                 DirectoryInfo d = new DirectoryInfo(path);
                 
                 foreach (DirectoryInfo di in d.GetDirectories())
-                    ReportOnCurrentDirectory(di.FullName, projectType);
+                    ReportOnCurrentDirectory(di.FullName, projectTypes);
         }
         private static string GetVersionFromProjectFile(string projectFileName) {
 
