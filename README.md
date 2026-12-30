@@ -44,6 +44,17 @@ webapi.csproj,netcoreapp2.0
 2 .NET Multi-framework project(s) found
 </code>
 
+## Writing output to a file
+By default the report is written to the console. Use `-o` or `--output` to write it to a file instead:
+
+```
+netcorever -o report.txt
+netcorever --output report.txt
+netcorever --output=report.txt
+```
+
+The file receives the full report (the project lines and the summary counts), and an existing file is overwritten.
+
 ## What's missing/What's wrong?
 * The starting path should be an optional command-line parameter
 * The output is only a comma-delimited stream
