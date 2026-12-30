@@ -8,12 +8,12 @@ That is, it works with limitations and restrictions and is extremely opinionated
 Pick an issue and contribute!
 
 ## Overview
-netcorver runs in a directory and returns results for that directory and every child directory. Run it in your root directory and it'll take a long time but catch all your C#, F#, and VB.NET projects.
+netcorever runs in the current directory (or an optional starting directory passed via `[path]` or `-p|--path <path>`) and returns results for that directory and every child directory. Run it in your root directory and it'll take a long time but catch all your C#, F#, and VB.NET projects.
 
 Here's an example:
 
 <code>
-➜  donschenck dotnet run -p /Users/dschenck/src/github/donschenck/netcorever
+➜  donschenck dotnet run -- /Users/dschenck/src/github/donschenck/netcorever
 donschenck.csproj,netcoreapp3.1
 netcorever.csproj,netcoreapp3.1
 helloworld.csproj,netcoreapp2.1
@@ -45,7 +45,6 @@ webapi.csproj,netcoreapp2.0
 </code>
 
 ## What's missing/What's wrong?
-* The starting path should be an optional command-line parameter
 * The output is only a comma-delimited stream
 * Version totals could be a nice chart or table
 
