@@ -19,23 +19,47 @@ namespace netcorever
         private static int _multipleCount = 0;
         private static int _noFrameworkFoundCount = 0;
 
+        // Defaults to the console; redirected to a file when --output/-o is used.
+        private static TextWriter _output = Console.Out;
+
         static int Main(string[] args)
         {
-            if (!TryParseStartingPath(args, out string path, out bool showHelp, out string errorMessage))
-            {
-                Console.Error.WriteLine(errorMessage);
-                Console.Error.WriteLine(Usage);
-                return 1;
+            string outputPath = null;
+            for (int i = 0; i < args.Length; i++) {
+                string arg = args[i];
+                if (arg == "-o" || arg == "--output") {
+                    if (i + 1 >= args.Length) {
+                        Console.Error.WriteLine("Missing file path after {0}.", arg);
+                        return 1;
+                    }
+                    outputPath = args[++i];
+                } else if (arg.StartsWith("--output=")) {
+                    outputPath = arg.Substring("--output=".Length);
+                    if (outputPath.Length == 0) {
+                        Console.Error.WriteLine("Missing file path after --output=.");
+                        return 1;
+                    }
+                } else {
+                    Console.Error.WriteLine("Unknown argument: {0}", arg);
+                    Console.Error.WriteLine("Usage: netcorever [-o|--output <file>]");
+                    return 1;
+                }
             }
 
-            if (showHelp)
-            {
-                Console.WriteLine(Usage);
-                return 0;
+            StreamWriter fileWriter = null;
+            if (outputPath != null) {
+                // Send the whole report (project lines and summary) to the file instead of stdout.
+                try {
+                    fileWriter = new StreamWriter(outputPath);
+                } catch (Exception e) {
+                    Console.Error.WriteLine(e.Message);
+                    return 1;
+                }
+                _output = fileWriter;
             }
 
+            bool failed = false;
             try {
-
                 // Here's the algorithm:
                 //  1. Find the project files (*.csproj, *.fsproj, *.vbproj) in the starting directory.
                 //  2. Report on said files
@@ -44,122 +68,17 @@ namespace netcorever
 
                 ReportOnCurrentDirectory(path, DefaultProjectTypes);
             } catch (Exception e) {
-                Console.WriteLine(e.Message);
+                _output.WriteLine(e.Message);
+                failed = true;
             } finally {
-                Console.WriteLine("{0} project(s) found.",_projectCount);
-                Console.WriteLine("{0} .NET Core project(s) found",_coreCount);
-                Console.WriteLine("{0} .NET Framework project(s) found",_frameworkCount);
-                Console.WriteLine("{0} .NET Multi-framework project(s) found",_multipleCount);
-                if (_noFrameworkFoundCount > 0) Console.WriteLine("{0} project(s) had No Framework found",_noFrameworkFoundCount);
+                _output.WriteLine("{0} project(s) found.",_projectCount);
+                _output.WriteLine("{0} .NET Core project(s) found",_coreCount);
+                _output.WriteLine("{0} .NET Framework project(s) found",_frameworkCount);
+                _output.WriteLine("{0} .NET Multi-framework project(s) found",_multipleCount);
+                if (_noFrameworkFoundCount > 0) _output.WriteLine("{0} project(s) had No Framework found",_noFrameworkFoundCount);
+                if (fileWriter != null) fileWriter.Dispose();
             }
-
-            return 0;
-        }
-
-        private static bool TryParseStartingPath(
-            string[] args,
-            out string startingPath,
-            out bool showHelp,
-            out string errorMessage)
-        {
-            startingPath = null;
-            showHelp = false;
-            errorMessage = null;
-
-            bool acceptOptions = true;
-            for (int i = 0; i < args.Length; i++)
-            {
-                string arg = args[i];
-
-                if (acceptOptions && arg == "--")
-                {
-                    acceptOptions = false;
-                    continue;
-                }
-
-                if (acceptOptions && (arg == "-h" || arg == "--help"))
-                {
-                    showHelp = true;
-                    return true;
-                }
-
-                if (acceptOptions && (arg == "-p" || arg == "--path"))
-                {
-                    if (i + 1 >= args.Length)
-                    {
-                        errorMessage = $"Missing value for {arg}.";
-                        return false;
-                    }
-                    if (startingPath != null)
-                    {
-                        errorMessage = "Only one starting path may be specified.";
-                        return false;
-                    }
-                    startingPath = args[++i];
-                    continue;
-                }
-
-                if (acceptOptions && arg.StartsWith("--path=", StringComparison.Ordinal))
-                {
-                    if (startingPath != null)
-                    {
-                        errorMessage = "Only one starting path may be specified.";
-                        return false;
-                    }
-                    startingPath = arg.Substring("--path=".Length);
-                    continue;
-                }
-
-                if (acceptOptions && arg.StartsWith("-", StringComparison.Ordinal) && arg.Length > 1)
-                {
-                    errorMessage = $"Unknown option: {arg}";
-                    return false;
-                }
-
-                if (startingPath != null)
-                {
-                    errorMessage = $"Unexpected argument: {arg}";
-                    return false;
-                }
-
-                startingPath = arg;
-            }
-
-            if (startingPath == null)
-            {
-                startingPath = Directory.GetCurrentDirectory();
-                return true;
-            }
-
-            if (string.IsNullOrWhiteSpace(startingPath))
-            {
-                errorMessage = "Starting path cannot be empty.";
-                return false;
-            }
-
-            try
-            {
-                startingPath = Path.GetFullPath(startingPath);
-            }
-            catch (Exception e) when (e is ArgumentException || e is NotSupportedException || e is PathTooLongException)
-            {
-                errorMessage = $"Invalid starting path '{startingPath}': {e.Message}";
-                return false;
-            }
-
-            if (File.Exists(startingPath))
-            {
-                errorMessage = $"Starting path is not a directory: {startingPath}";
-                return false;
-            }
-
-            if (!Directory.Exists(startingPath))
-            {
-                errorMessage = $"Starting directory not found: {startingPath}";
-                return false;
-            }
-
-            return true;
+            return failed ? 1 : 0;
         }
 
         private static void ReportOnCurrentDirectory(string path, IEnumerable<string> projectTypes)
@@ -170,7 +89,7 @@ namespace netcorever
                 {
                     foreach (string pf in ReportResults(path, projectType))
                     {
-                        Console.WriteLine(pf);
+                        _output.WriteLine(pf);
                     }
                 }
                 DirectoryInfo d = new DirectoryInfo(path);
