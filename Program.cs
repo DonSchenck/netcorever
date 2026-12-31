@@ -11,6 +11,7 @@ namespace netcorever
     class Program
     {
         private static readonly string[] DefaultProjectTypes = { "csproj", "fsproj", "vbproj" };
+        private const string Usage = "Usage: netcorever [path | -p <path> | --path <path>]";
 
         private static int _projectCount = 0;
         private static int _coreCount = 0;
@@ -60,14 +61,11 @@ namespace netcorever
             bool failed = false;
             try {
                 // Here's the algorithm:
-                //  1. Find the project files (*.csproj, *.fsproj, *.vbproj) files in the current directory.
+                //  1. Find the project files (*.csproj, *.fsproj, *.vbproj) in the starting directory.
                 //  2. Report on said files
                 //  3. Get list of directories in current directory.
                 //  4. For each directory, return to step 1. Recursively.
 
-
-                // TODO: The following code (which determines the starting path) should optionally use a command-line option
-                string path = Directory.GetCurrentDirectory();
                 ReportOnCurrentDirectory(path, DefaultProjectTypes);
             } catch (Exception e) {
                 _output.WriteLine(e.Message);
