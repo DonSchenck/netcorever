@@ -44,9 +44,21 @@ webapi.csproj,netcoreapp2.0
 2 .NET Multi-framework project(s) found
 </code>
 
+## JSON output
+
+Pass `--json` to write a single JSON document to standard output. For example, from the project directory run `dotnet run -- --json`.
+
+```json
+{
+  "Projects": [{"Name": "app.csproj", "Version": "net8.0"}],
+  "Summary": {"Total": 1, "Core": 1, "Framework": 0, "Multiple": 0, "NoFramework": 0}
+}
+```
+
+The default text report is unchanged. In JSON mode a scan error goes to standard error and the command exits with status 1 without printing a partial report.
+
 ## What's missing/What's wrong?
 * The starting path should be an optional command-line parameter
-* The output is only a comma-delimited stream
 * Version totals could be a nice chart or table
 
 ... and probably much more.
